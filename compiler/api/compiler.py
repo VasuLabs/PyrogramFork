@@ -17,6 +17,7 @@
 #  along with Pyrogram.  If not, see <http://www.gnu.org/licenses/>.
 
 import json
+import keyword
 import os
 import re
 import shutil
@@ -262,6 +263,8 @@ def start(format: bool = False):
             for i, item in enumerate(args):
                 if item[0] == "self":
                     args[i] = ("is_self", item[1])
+                elif keyword.iskeyword(item[0]):
+                    args[i] = (item[0] + "_", item[1])
 
             combinator = Combinator(
                 section=section,
@@ -494,8 +497,8 @@ def start(format: bool = False):
                     sub_type = arg_type.split("<")[1][:-1]
 
                     write_types += "\n        "
-                    write_types += f"if self.{arg_name} is not None:\n            "
-                    write_types += "b.write(Vector(self.{}{}))\n        ".format(
+                    write_types += f"if flags{number} & (1 << {index}):\n            "
+                    write_types += "b.write(Vector(self.{} or []{}))\n        ".format(
                         arg_name, f", {sub_type.title()}" if sub_type in CORE_TYPES else ""
                     )
 

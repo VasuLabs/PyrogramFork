@@ -66,8 +66,9 @@ class StopPoll:
                     poll=raw.types.Poll(
                         id=int(poll.id),
                         closed=True,
-                        question="",
-                        answers=[]
+                        question=raw.types.TextWithEntities(text="", entities=[]),
+                        answers=[],
+                        hash=0
                     )
                 ),
                 reply_markup=await reply_markup.write(self) if reply_markup else None

@@ -61,35 +61,40 @@ class KeyboardButton(Object):
 
     @staticmethod
     def read(b):
-        if isinstance(b, raw.types.KeyboardButton):
+        t = b.type
+
+        if isinstance(t, raw.types.ButtonTypeDefault):
             return b.text
 
-        if isinstance(b, raw.types.KeyboardButtonRequestPhone):
+        if isinstance(t, raw.types.ButtonTypeRequestPhone):
             return KeyboardButton(
                 text=b.text,
                 request_contact=True
             )
 
-        if isinstance(b, raw.types.KeyboardButtonRequestGeoLocation):
+        if isinstance(t, raw.types.ButtonTypeRequestGeoLocation):
             return KeyboardButton(
                 text=b.text,
                 request_location=True
             )
 
-        if isinstance(b, raw.types.KeyboardButtonSimpleWebView):
+        if isinstance(t, raw.types.ButtonTypeSimpleWebView):
             return KeyboardButton(
                 text=b.text,
                 web_app=types.WebAppInfo(
-                    url=b.url
+                    url=t.url
                 )
             )
 
     def write(self):
         if self.request_contact:
-            return raw.types.KeyboardButtonRequestPhone(text=self.text)
+            return raw.types.KeyboardButton(text=self.text, type=raw.types.ButtonTypeRequestPhone())
         elif self.request_location:
-            return raw.types.KeyboardButtonRequestGeoLocation(text=self.text)
+            return raw.types.KeyboardButton(text=self.text, type=raw.types.ButtonTypeRequestGeoLocation())
         elif self.web_app:
-            return raw.types.KeyboardButtonSimpleWebView(text=self.text, url=self.web_app.url)
+            return raw.types.KeyboardButton(
+                text=self.text,
+                type=raw.types.ButtonTypeSimpleWebView(url=self.web_app.url)
+            )
         else:
-            return raw.types.KeyboardButton(text=self.text)
+            return raw.types.KeyboardButton(text=self.text, type=raw.types.ButtonTypeDefault())

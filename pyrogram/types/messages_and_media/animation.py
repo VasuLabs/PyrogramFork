@@ -111,7 +111,7 @@ class Animation(Object):
             ).encode(),
             width=getattr(video_attributes, "w", 0),
             height=getattr(video_attributes, "h", 0),
-            duration=getattr(video_attributes, "duration", 0),
+            duration=int(getattr(video_attributes, "duration", 0)),
             mime_type=animation.mime_type,
             file_size=animation.size,
             file_name=file_name,

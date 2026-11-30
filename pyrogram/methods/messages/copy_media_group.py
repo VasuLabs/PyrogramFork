@@ -119,7 +119,7 @@ class CopyMediaGroup:
                 peer=await self.resolve_peer(chat_id),
                 multi_media=multi_media,
                 silent=disable_notification or None,
-                reply_to_msg_id=reply_to_message_id,
+                reply_to=utils.get_input_reply_to(reply_to_message_id),
                 schedule_date=utils.datetime_to_timestamp(schedule_date)
             ),
             sleep_threshold=60
@@ -134,6 +134,7 @@ class CopyMediaGroup:
                                              raw.types.UpdateNewScheduledMessage)),
                     r.updates
                 )],
+                topics=[],
                 users=r.users,
                 chats=r.chats
             )

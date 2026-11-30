@@ -24,6 +24,17 @@ from pyrogram import types
 from ..object import Object
 
 
+def _to_input_user(peer):
+    """resolve_peer() returns an InputPeer*, but button types want an InputUser"""
+    if isinstance(peer, raw.types.InputPeerSelf):
+        return raw.types.InputUserSelf()
+
+    if isinstance(peer, raw.types.InputPeerUser):
+        return raw.types.InputUser(user_id=peer.user_id, access_hash=peer.access_hash)
+
+    return peer
+
+
 class InlineKeyboardButton(Object):
     """One button of an inline keyboard.
 
@@ -97,61 +108,63 @@ class InlineKeyboardButton(Object):
         # self.pay = pay
 
     @staticmethod
-    def read(b: "raw.base.KeyboardButton"):
-        if isinstance(b, raw.types.KeyboardButtonCallback):
+    def read(b: "raw.base.KeyboardInlineButton"):
+        t = b.type
+
+        if isinstance(t, raw.types.InlineButtonTypeCallback):
             # Try decode data to keep it as string, but if fails, fallback to bytes so we don't lose any information,
             # instead of decoding by ignoring/replacing errors.
             try:
-                data = b.data.decode()
+                data = t.data.decode()
             except UnicodeDecodeError:
-                data = b.data
+                data = t.data
 
             return InlineKeyboardButton(
                 text=b.text,
                 callback_data=data
             )
 
-        if isinstance(b, raw.types.KeyboardButtonUrl):
+        if isinstance(t, raw.types.InlineButtonTypeUrl):
             return InlineKeyboardButton(
                 text=b.text,
-                url=b.url
+                url=t.url
             )
 
-        if isinstance(b, raw.types.KeyboardButtonUrlAuth):
+        if isinstance(t, raw.types.InlineButtonTypeUrlAuth):
             return InlineKeyboardButton(
                 text=b.text,
-                login_url=types.LoginUrl.read(b)
+                login_url=types.LoginUrl.read(t)
             )
 
-        if isinstance(b, raw.types.KeyboardButtonUserProfile):
+        if isinstance(t, raw.types.InlineButtonTypeUserProfile):
             return InlineKeyboardButton(
                 text=b.text,
-                user_id=b.user_id
+                user_id=t.user_id
             )
 
-        if isinstance(b, raw.types.KeyboardButtonSwitchInline):
-            if b.same_peer:
+        if isinstance(t, raw.types.InlineButtonTypeSwitchInline):
+            if t.same_peer:
                 return InlineKeyboardButton(
                     text=b.text,
-                    switch_inline_query_current_chat=b.query
+                    switch_inline_query_current_chat=t.query
                 )
             else:
                 return InlineKeyboardButton(
                     text=b.text,
-                    switch_inline_query=b.query
+                    switch_inline_query=t.query
                 )
 
-        if isinstance(b, raw.types.KeyboardButtonGame):
+        if isinstance(t, raw.types.InlineButtonTypeGame):
             return InlineKeyboardButton(
                 text=b.text,
                 callback_game=types.CallbackGame()
             )
 
-        if isinstance(b, raw.types.KeyboardButtonWebView):
+        if isinstance(t, raw.types.InlineButtonTypeWebView):
             return InlineKeyboardButton(
                 text=b.text,
                 web_app=types.WebAppInfo(
-                    url=b.url
+                    url=t.url
                 )
             )
 
@@ -160,49 +173,54 @@ class InlineKeyboardButton(Object):
             # Telegram only wants bytes, but we are allowed to pass strings too, for convenience.
             data = bytes(self.callback_data, "utf-8") if isinstance(self.callback_data, str) else self.callback_data
 
-            return raw.types.KeyboardButtonCallback(
+            return raw.types.KeyboardInlineButton(
                 text=self.text,
-                data=data
+                type=raw.types.InlineButtonTypeCallback(data=data)
             )
 
         if self.url is not None:
-            return raw.types.KeyboardButtonUrl(
+            return raw.types.KeyboardInlineButton(
                 text=self.text,
-                url=self.url
+                type=raw.types.InlineButtonTypeUrl(url=self.url)
             )
 
         if self.login_url is not None:
             return self.login_url.write(
                 text=self.text,
-                bot=await client.resolve_peer(self.login_url.bot_username or "self")
+                bot=_to_input_user(await client.resolve_peer(self.login_url.bot_username or "self"))
             )
 
         if self.user_id is not None:
-            return raw.types.InputKeyboardButtonUserProfile(
+            return raw.types.KeyboardInlineButton(
                 text=self.text,
-                user_id=await client.resolve_peer(self.user_id)
+                type=raw.types.InputInlineButtonTypeUserProfile(
+                    user_id=_to_input_user(await client.resolve_peer(self.user_id))
+                )
             )
 
         if self.switch_inline_query is not None:
-            return raw.types.KeyboardButtonSwitchInline(
+            return raw.types.KeyboardInlineButton(
                 text=self.text,
-                query=self.switch_inline_query
+                type=raw.types.InlineButtonTypeSwitchInline(query=self.switch_inline_query)
             )
 
         if self.switch_inline_query_current_chat is not None:
-            return raw.types.KeyboardButtonSwitchInline(
+            return raw.types.KeyboardInlineButton(
                 text=self.text,
-                query=self.switch_inline_query_current_chat,
-                same_peer=True
+                type=raw.types.InlineButtonTypeSwitchInline(
+                    query=self.switch_inline_query_current_chat,
+                    same_peer=True
+                )
             )
 
         if self.callback_game is not None:
-            return raw.types.KeyboardButtonGame(
-                text=self.text
+            return raw.types.KeyboardInlineButton(
+                text=self.text,
+                type=raw.types.InlineButtonTypeGame()
             )
 
         if self.web_app is not None:
-            return raw.types.KeyboardButtonWebView(
+            return raw.types.KeyboardInlineButton(
                 text=self.text,
-                url=self.web_app.url
+                type=raw.types.InlineButtonTypeWebView(url=self.web_app.url)
             )

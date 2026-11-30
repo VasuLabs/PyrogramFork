@@ -32,6 +32,14 @@ from pyrogram import raw, enums
 from pyrogram import types
 from pyrogram.file_id import FileId, FileType, PHOTO_TYPES, DOCUMENT_TYPES
 
+def get_input_reply_to(reply_to_message_id: Optional[int] = None) -> Optional["raw.types.InputReplyToMessage"]:
+    """Build the ``reply_to`` argument that replaced ``reply_to_msg_id`` in newer layers."""
+    if not reply_to_message_id:
+        return None
+
+    return raw.types.InputReplyToMessage(reply_to_msg_id=reply_to_message_id)
+
+
 
 async def ainput(prompt: str = "", *, hide: bool = False):
     """Just like the built-in input, but async"""
@@ -104,7 +112,9 @@ async def parse_messages(
         messages_with_replies = {
             i.id: i.reply_to.reply_to_msg_id
             for i in messages.messages
-            if not isinstance(i, raw.types.MessageEmpty) and i.reply_to
+            if not isinstance(i, raw.types.MessageEmpty)
+            and i.reply_to
+            and getattr(i.reply_to, "reply_to_msg_id", None)
         }
 
         if messages_with_replies:

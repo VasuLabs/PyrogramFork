@@ -99,7 +99,7 @@ class VideoNote(Object):
                 media_id=video_note.id
             ).encode(),
             length=video_attributes.w,
-            duration=video_attributes.duration,
+            duration=int(video_attributes.duration),
             file_size=video_note.size,
             mime_type=video_note.mime_type,
             date=utils.timestamp_to_datetime(video_note.date),

@@ -143,9 +143,12 @@ class SendPoll:
                 media=raw.types.InputMediaPoll(
                     poll=raw.types.Poll(
                         id=self.rnd_id(),
-                        question=question,
+                        question=raw.types.TextWithEntities(text=question, entities=[]),
                         answers=[
-                            raw.types.PollAnswer(text=text, option=bytes([i]))
+                            raw.types.PollAnswer(
+                                text=raw.types.TextWithEntities(text=text, entities=[]),
+                                option=bytes([i])
+                            )
                             for i, text in enumerate(options)
                         ],
                         closed=is_closed,
@@ -153,15 +156,16 @@ class SendPoll:
                         multiple_choice=allows_multiple_answers,
                         quiz=type == enums.PollType.QUIZ or False,
                         close_period=open_period,
-                        close_date=utils.datetime_to_timestamp(close_date)
+                        close_date=utils.datetime_to_timestamp(close_date),
+                        hash=0
                     ),
-                    correct_answers=[bytes([correct_option_id])] if correct_option_id is not None else None,
+                    correct_answers=[correct_option_id] if correct_option_id is not None else None,
                     solution=solution,
                     solution_entities=solution_entities or []
                 ),
                 message="",
                 silent=disable_notification,
-                reply_to_msg_id=reply_to_message_id,
+                reply_to=utils.get_input_reply_to(reply_to_message_id),
                 random_id=self.rnd_id(),
                 schedule_date=utils.datetime_to_timestamp(schedule_date),
                 noforwards=protect_content,

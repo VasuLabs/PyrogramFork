@@ -127,7 +127,7 @@ class Poll(Object, Update):
 
             if results:
                 result = results[i]
-                voter_count = result.voters
+                voter_count = result.voters or 0
 
                 if result.chosen:
                     chosen_option_id = i
@@ -137,7 +137,7 @@ class Poll(Object, Update):
 
             options.append(
                 types.PollOption(
-                    text=answer.text,
+                    text=getattr(answer.text, "text", answer.text),
                     voter_count=voter_count,
                     data=answer.option,
                     client=client
@@ -146,7 +146,7 @@ class Poll(Object, Update):
 
         return Poll(
             id=str(poll.id),
-            question=poll.question,
+            question=getattr(poll.question, "text", poll.question),
             options=options,
             total_voter_count=media_poll.results.total_voters,
             is_closed=poll.closed,
@@ -185,7 +185,7 @@ class Poll(Object, Update):
             options.append(
                 types.PollOption(
                     text="",
-                    voter_count=result.voters,
+                    voter_count=result.voters or 0,
                     data=result.option,
                     client=client
                 )

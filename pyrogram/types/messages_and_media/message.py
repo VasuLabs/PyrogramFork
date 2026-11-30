@@ -824,8 +824,8 @@ class Message(Object, Update):
             )
 
             if message.reply_to:
-                parsed_message.reply_to_message_id = message.reply_to.reply_to_msg_id
-                parsed_message.reply_to_top_message_id = message.reply_to.reply_to_top_id
+                parsed_message.reply_to_message_id = getattr(message.reply_to, "reply_to_msg_id", None)
+                parsed_message.reply_to_top_message_id = getattr(message.reply_to, "reply_to_top_id", None)
 
                 if replies:
                     try:

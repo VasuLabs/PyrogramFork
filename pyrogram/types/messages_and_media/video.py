@@ -122,7 +122,7 @@ class Video(Object):
             ).encode(),
             width=video_attributes.w,
             height=video_attributes.h,
-            duration=video_attributes.duration,
+            duration=int(video_attributes.duration),
             file_name=file_name,
             mime_type=video.mime_type,
             supports_streaming=video_attributes.supports_streaming,
