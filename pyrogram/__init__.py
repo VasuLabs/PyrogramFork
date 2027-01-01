@@ -20,6 +20,7 @@ __version__ = "2.0.106"
 __license__ = "GNU Lesser General Public License v3.0 (LGPL-3.0)"
 __copyright__ = "Copyright (C) 2017-present Dan <https://github.com/delivrance>"
 
+import asyncio
 from concurrent.futures.thread import ThreadPoolExecutor
 
 
@@ -34,6 +35,11 @@ class StopPropagation(StopAsyncIteration):
 class ContinuePropagation(StopAsyncIteration):
     pass
 
+
+try:
+    asyncio.get_event_loop()
+except RuntimeError:
+    asyncio.set_event_loop(asyncio.new_event_loop())
 
 from . import raw, types, filters, handlers, emoji, enums
 from .client import Client
